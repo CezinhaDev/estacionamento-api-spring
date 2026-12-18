@@ -1,112 +1,127 @@
-# 🚗 Sistema de Estacionamento — Spring Boot + PostgreSQL
+# Sistema de Estacionamento — Spring Boot + PostgreSQL
 
-Este projeto é um **sistema de gerenciamento de estacionamento**, desenvolvido em **Java com Spring Boot**, utilizando **JPA/Hibernate** e **PostgreSQL** como banco de dados.  
-Ele permite **registrar clientes, veículos e estadias**, relacionando tudo de forma estruturada — como seria em um sistema real de controle de pátio de estacionamento.
+Sistema de gerenciamento de estacionamento desenvolvido em Java com Spring Boot, utilizando JPA/Hibernate e PostgreSQL como banco de dados. Permite registrar clientes, veículos e estadias, relacionando tudo de forma estruturada, como em um sistema real de controle de pátio de estacionamento.
 
----
+## Tecnologias
 
-## 🧩 Funcionalidades
+- Java 21
+- Spring Boot 3.5.7 (Spring Web, Spring Data JPA, Spring Boot DevTools)
+- Bean Validation
+- PostgreSQL
+- Hibernate (via Spring Data JPA)
+- Lombok
+- Maven (com Maven Wrapper)
 
-- ✅ Cadastro, listagem, atualização e exclusão de **Clientes**
-- ✅ Cadastro, listagem e exclusão de **Veículos** associados a clientes
-- ✅ Cadastro, listagem e exclusão de **Estadias** (entrada/saída e valor total)
-- ✅ Relacionamentos com **JPA**:
+## Funcionalidades
+
+- Cadastro, listagem, busca por ID e exclusão de **clientes**
+- Cadastro, listagem, busca por ID e exclusão de **veículos** associados a clientes
+- Cadastro, listagem, busca por ID, atualização e exclusão de **estadias** (entrada/saída e valor total)
+- Relacionamentos com JPA:
   - Cliente → Veículo (**1:N**)
   - Veículo → Estadia (**1:N**)
   - Estadia → Cliente / Veículo (**N:1**)
-- ✅ API REST totalmente funcional para integração com frontend ou mobile
-- ✅ Tratamento de loops JSON com `@JsonManagedReference` e `@JsonBackReference`
+- Tratamento de loops de serialização JSON com `@JsonManagedReference` e `@JsonBackReference`
 
----
+## Estrutura do projeto
 
-## ⚙️ Tecnologias Utilizadas
+```text
+src/main/java/com/estacionamento/estacionamento/
+├── Controller/   → camada de controle (endpoints REST)
+├── Entity/       → entidades JPA (Cliente, Veiculo, Estadia)
+├── Repository/   → interfaces JpaRepository
+└── Service/      → regras de negócio (estadias)
+src/main/resources/
+└── application.properties → configurações do banco de dados
+```
 
-| Categoria | Tecnologias |
-|------------|--------------|
-| Linguagem | Java 17 |
-| Framework | Spring Boot 3 (Web, JPA, DevTools) |
-| Banco de Dados | PostgreSQL |
-| ORM | Hibernate (via Spring Data JPA) |
-| Build Tool | Maven |
-| Teste da API | Postman / Insomnia |
+## Pré-requisitos
 
----
+- JDK 21
+- PostgreSQL em execução localmente
 
-## 🏗️ Estrutura do Projeto
+## Como rodar
 
-src/
-├─ main/java/com/estacionamento/estacionamento/
-│ ├─ Controller/ → Camada de controle (endpoints REST)
-│ ├─ Entity/ → Entidades JPA (Cliente, Veiculo, Estadia)
-│ ├─ Repository/ → Interfaces JpaRepository
-│ └─ Service/ → Regras de negócio e operações CRUD
-│
-└─ resources/
-├─ application.properties → Configurações do banco de dados
-└─ static / templates → (caso adicione frontend futuramente)
+1. Clone o repositório:
 
+   ```bash
+   git clone https://github.com/CezinhaDev/estacionamento-api-spring.git
+   cd estacionamento-api-spring
+   ```
 
+2. Crie o banco de dados no PostgreSQL:
 
----
+   ```sql
+   CREATE DATABASE estacionamento;
+   ```
 
-## 💾 Configuração do Banco de Dados
+3. Configure a conexão em `src/main/resources/application.properties`, usando as suas credenciais locais (não versione senhas reais):
 
-No arquivo `application.properties`, ajuste suas credenciais:
+   ```properties
+   spring.datasource.url=jdbc:postgresql://localhost:5432/estacionamento
+   spring.datasource.username=seu_usuario
+   spring.datasource.password=sua_senha
+   spring.jpa.hibernate.ddl-auto=update
+   spring.jpa.show-sql=true
+   ```
 
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/estacionamento
-spring.datasource.username=postgres
-spring.datasource.password=123456
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
-🚀 Como Executar o Projeto
-1️⃣ Clone o repositório
+4. Execute a aplicação:
 
+   ```bash
+   ./mvnw spring-boot:run
+   ```
 
-git clone https://github.com/seuusuario/estacionamento-spring.git
-2️⃣ Acesse o diretório
+A API ficará disponível em `http://localhost:8080`.
 
+## Endpoints
 
-cd estacionamento-spring
-3️⃣ Configure o banco PostgreSQL
+### Clientes
 
-Crie um banco chamado estacionamento
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `POST` | `/clientes` | Criar cliente |
+| `GET` | `/clientes` | Listar clientes |
+| `GET` | `/clientes/{id}` | Buscar cliente por ID |
+| `DELETE` | `/clientes/{id}` | Deletar cliente |
 
-Ajuste as credenciais no application.properties
-
-4️⃣ Execute a aplicação
-
-
-mvn spring-boot:run
-A API ficará disponível em:
-
-
-http://localhost:8080
-📮 Testando no Postman
-🔹 Criar Cliente
-POST /clientes
-
-
+```json
 {
   "nome": "João Silva",
   "telefone": "11999999999",
   "email": "joao@gmail.com"
 }
-🔹 Criar Veículo
-POST /veiculos
+```
 
+### Veículos
 
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `POST` | `/veiculos` | Criar veículo (o cliente informado precisa existir) |
+| `GET` | `/veiculos` | Listar veículos |
+| `GET` | `/veiculos/{id}` | Buscar veículo por ID |
+| `DELETE` | `/veiculos/{id}` | Deletar veículo |
+
+```json
 {
   "placa": "ABC1234",
   "modelo": "Fiat Uno",
   "cor": "Branco",
   "cliente": { "id": 1 }
 }
-🔹 Criar Estadia
-POST /estadias
+```
 
+### Estadias
 
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `POST` | `/estadias` | Criar estadia |
+| `GET` | `/estadias` | Listar estadias |
+| `GET` | `/estadias/{id}` | Buscar estadia por ID |
+| `PUT` | `/estadias/{id}` | Atualizar estadia |
+| `DELETE` | `/estadias/{id}` | Deletar estadia |
+| `GET` | `/estadias/teste` | Verificação: retorna `API funcionando!` |
+
+```json
 {
   "dataEntrada": "2025-11-13",
   "dataSaida": "2025-11-14",
@@ -114,3 +129,6 @@ POST /estadias
   "cliente": { "id": 1 },
   "veiculo": { "id": 1 }
 }
+```
+
+Os endpoints podem ser testados com Postman ou Insomnia.
